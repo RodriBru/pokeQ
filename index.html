@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TeamForge - Pokémon Team Builder</title>
+  <meta name="description" content="Web app para analizar tipos, debilidades, cobertura y recomendaciones de equipos Pokémon." />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="Ir al inicio">
+        <span class="brand__icon" aria-hidden="true">
+          <span class="brand__core"></span>
+        </span>
+        <span>
+          <strong>TeamForge</strong>
+          <small>Pokémon Team Lab</small>
+        </span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Navegación principal">
+        <a href="#home" class="nav-link is-active" data-route="home">Inicio</a>
+        <a href="#types" class="nav-link" data-route="types">Tipos</a>
+        <a href="#builder" class="nav-link" data-route="builder">Builder</a>
+        <a href="#dex" class="nav-link" data-route="dex">Dex</a>
+        <a href="#strategies" class="nav-link" data-route="strategies">Estrategias</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button class="icon-button" id="themeToggle" type="button" aria-label="Cambiar tema">◐</button>
+        <button class="icon-button" id="resetAllBtn" type="button" aria-label="Limpiar datos">↺</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="home" class="view view--home is-visible" data-view="home">
+        <div class="hero panel">
+          <div class="hero__content">
+            <p class="eyebrow">Team Builder · Tipos · Dex · Estrategia</p>
+            <h1>Armá equipos Pokémon con cabeza, no con nostalgia descontrolada.</h1>
+            <p>
+              Seleccioná tipos o Pokémon reales, analizá debilidades, cobertura ofensiva,
+              roles faltantes y recibí recomendaciones para completar los 6 slots.
+            </p>
+            <div class="hero__actions">
+              <a class="button button--primary" href="#builder">Crear equipo</a>
+              <a class="button button--ghost" href="#types">Ver tipos</a>
+            </div>
+          </div>
+
+          <div class="hero__card">
+            <div class="score-ring" aria-label="Cobertura del equipo">
+              <span id="homeCoverageScore">0%</span>
+              <small>cobertura</small>
+            </div>
+            <div class="hero__mini-list">
+              <div>
+                <span class="status-dot status-dot--danger"></span>
+                <strong id="homeWorstThreat">Sin análisis</strong>
+                <small>amenaza principal</small>
+              </div>
+              <div>
+                <span class="status-dot status-dot--good"></span>
+                <strong id="homeBestSuggestion">Agregá slots</strong>
+                <small>mejor sugerencia</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="quick-grid">
+          <article class="panel quick-card">
+            <span class="quick-card__icon">⚔️</span>
+            <h2>Builder inteligente</h2>
+            <p>Calcula debilidades acumuladas, resistencias, inmunidades y huecos ofensivos.</p>
+          </article>
+          <article class="panel quick-card">
+            <span class="quick-card__icon">🧪</span>
+            <h2>Calculadora doble tipo</h2>
+            <p>Elegí hasta dos tipos y descubrí x4, x2, resistencias x0.5/x0.25 e inmunidades.</p>
+          </article>
+          <article class="panel quick-card">
+            <span class="quick-card__icon">📚</span>
+            <h2>Dex conectado</h2>
+            <p>Busca Pokémon reales con PokéAPI, sprites, tipos, stats, habilidades y movimientos.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="types" class="view" data-view="types">
+        <div class="section-heading">
+          <p class="eyebrow">Tabla moderna Gen 6+</p>
+          <h1>Tipos y debilidades</h1>
+          <p>Cards mobile-first para no sufrir una planilla Excel de gimnasio clandestino.</p>
+        </div>
+
+        <div class="panel type-calculator">
+          <div>
+            <h2>Calculadora de tipo</h2>
+            <p>Seleccioná uno o dos tipos defensivos.</p>
+          </div>
+          <div class="type-selectors">
+            <label>
+              Tipo 1
+              <select id="calcTypeOne"></select>
+            </label>
+            <label>
+              Tipo 2
+              <select id="calcTypeTwo"></select>
+            </label>
+          </div>
+          <div id="typeCalcResult" class="calc-result"></div>
+        </div>
+
+        <div id="typeCards" class="type-grid"></div>
+      </section>
+
+      <section id="builder" class="view" data-view="builder">
+        <div class="section-heading builder-heading">
+          <div>
+            <p class="eyebrow">Equipo 6 slots</p>
+            <h1>Team Builder</h1>
+            <p>Podés elegir tipos manualmente o buscar un Pokémon real desde la Dex.</p>
+          </div>
+          <div class="builder-actions">
+            <button class="button button--primary" id="analyzeBtn" type="button">Analizar equipo</button>
+            <button class="button button--ghost" id="clearTeamBtn" type="button">Limpiar equipo</button>
+          </div>
+        </div>
+
+        <div class="builder-layout">
+          <section class="panel team-panel">
+            <div class="panel-heading">
+              <h2>Slots del equipo</h2>
+              <span id="teamCounter" class="pill">0 / 6</span>
+            </div>
+            <div id="teamSlots" class="team-slots"></div>
+          </section>
+
+          <aside class="panel editor-panel" id="slotEditor" aria-live="polite">
+            <div class="panel-heading">
+              <h2 id="editorTitle">Editar slot</h2>
+              <span class="pill">Manual / Dex</span>
+            </div>
+
+            <div class="editor-group">
+              <label>
+                Nombre del Pokémon
+                <input id="slotName" type="text" placeholder="Ej: Gengar, Charizard, mi bicho asesino..." />
+              </label>
+            </div>
+
+            <div class="editor-group">
+              <label>
+                Tipo 1
+                <select id="slotTypeOne"></select>
+              </label>
+              <label>
+                Tipo 2
+                <select id="slotTypeTwo"></select>
+              </label>
+            </div>
+
+            <div class="editor-group">
+              <label>
+                Rol
+                <select id="slotRole">
+                  <option value="">Sin definir</option>
+                  <option>Physical Sweeper</option>
+                  <option>Special Sweeper</option>
+                  <option>Mixed Attacker</option>
+                  <option>Physical Wall</option>
+                  <option>Special Wall</option>
+                  <option>Tank</option>
+                  <option>Support</option>
+                  <option>Pivot</option>
+                  <option>Lead</option>
+                  <option>Hazard Setter</option>
+                  <option>Hazard Remover</option>
+                  <option>Speed Control</option>
+                  <option>Raid Carry</option>
+                </select>
+              </label>
+              <label>
+                Formato
+                <select id="battleFormat">
+                  <option value="story">Historia/Aventura</option>
+                  <option value="singles">Singles</option>
+                  <option value="vgc">VGC/Dobles</option>
+                  <option value="raids">Raids</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="editor-group">
+              <label>
+                Sprite URL opcional
+                <input id="slotSprite" type="url" placeholder="Se completa si buscás en Dex" />
+              </label>
+            </div>
+
+            <div class="editor-actions">
+              <button class="button button--primary" id="saveSlotBtn" type="button">Guardar slot</button>
+              <button class="button button--ghost" id="emptySlotBtn" type="button">Vaciar slot</button>
+            </div>
+
+            <div class="dex-import">
+              <h3>Importar desde PokéAPI</h3>
+              <div class="search-row">
+                <input id="quickDexSearch" type="search" placeholder="Buscar: gengar, charizard..." />
+                <button class="button button--small" id="quickDexBtn" type="button">Traer</button>
+              </div>
+              <small>Requiere internet. Si falla, igual podés cargar tipos manualmente.</small>
+            </div>
+          </aside>
+        </div>
+
+        <section class="analysis-grid">
+          <article class="panel">
+            <div class="panel-heading">
+              <h2>Resumen</h2>
+              <span id="coverageBadge" class="pill">0%</span>
+            </div>
+            <div id="summaryOutput" class="analysis-output empty-state">Agregá al menos un slot y tocá analizar.</div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <h2>Debilidades</h2>
+              <span class="pill pill--danger">amenazas</span>
+            </div>
+            <div id="weaknessOutput" class="analysis-output empty-state">Sin datos.</div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <h2>Recomendaciones</h2>
+              <span class="pill pill--good">slots</span>
+            </div>
+            <div id="recommendationOutput" class="analysis-output empty-state">Sin recomendaciones todavía.</div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <h2>Ataques sugeridos</h2>
+              <span class="pill">moves</span>
+            </div>
+            <div id="movesOutput" class="move-grid"></div>
+          </article>
+        </section>
+      </section>
+
+      <section id="dex" class="view" data-view="dex">
+        <div class="section-heading">
+          <p class="eyebrow">PokéAPI</p>
+          <h1>Dex rápido</h1>
+          <p>Buscá un Pokémon real para ver tipos, stats, habilidades, movimientos y sugerencia de rol.</p>
+        </div>
+
+        <div class="panel dex-panel">
+          <div class="search-row search-row--large">
+            <input id="dexSearchInput" type="search" placeholder="Ej: greninja, salamence, gengar..." />
+            <button class="button button--primary" id="dexSearchBtn" type="button">Buscar</button>
+          </div>
+          <div id="dexResult" class="dex-result empty-state">Todavía no buscaste ningún Pokémon.</div>
+        </div>
+      </section>
+
+      <section id="strategies" class="view" data-view="strategies">
+        <div class="section-heading">
+          <p class="eyebrow">Guía práctica</p>
+          <h1>Estrategias y roles</h1>
+          <p>Una mini biblia para entender qué necesita un equipo según formato.</p>
+        </div>
+
+        <div id="strategyCards" class="strategy-grid"></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navegación móvil">
+      <a href="#home" class="bottom-nav__link is-active" data-route="home"><span>⌂</span>Inicio</a>
+      <a href="#types" class="bottom-nav__link" data-route="types"><span>⬢</span>Tipos</a>
+      <a href="#builder" class="bottom-nav__link" data-route="builder"><span>✚</span>Builder</a>
+      <a href="#dex" class="bottom-nav__link" data-route="dex"><span>⌕</span>Dex</a>
+      <a href="#strategies" class="bottom-nav__link" data-route="strategies"><span>⚙</span>Guía</a>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./js/typeChart.js"></script>
+  <script src="./data/roles.js"></script>
+  <script src="./js/pokemonApi.js"></script>
+  <script src="./js/teamAnalyzer.js"></script>
+  <script src="./js/recommendations.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
